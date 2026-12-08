@@ -1,4 +1,4 @@
-# Biochar rate responses and the value of local measurements across global experiments
+# Allocating limited biochar across croplands: dose–response trade-offs and local calibration
 
 This repository contains the core analysis code for the BiocharDS study of within-experiment rate responses and prediction in held-out studies. It includes data preparation, covariate benchmarks, trial-anchored contrast learning (TRACE), matched-budget mixed-effects comparisons, residual interval diagnostics and treatment selection.
 
@@ -13,6 +13,7 @@ Use Python 3.12 and install the listed packages in a clean environment. Run the 
 ```shell
 python -m pip install -r requirements.txt
 python scripts/01_build_dataset.py
+python scripts/joint_rate_profiles.py
 python scripts/02_structure_diagnostics.py
 python scripts/14_cobenefit.py
 ```
@@ -38,3 +39,9 @@ After cleaning, run each numbered script from the root as above. The prediction 
 | 19 | Checks how rate estimates change after matching the observed control value within experiment. To also run the fixed-model prediction sensitivity, run 04 first, then `python scripts/19_strict_unit.py predict`. |
 
 The shared modules `common.py` and `trace_core.py` define experiment grouping, fold assignment, metrics, ordered pair construction and contrast features. Cross-study tests with an anchor deliberately reveal one measurement from an experiment in the withheld study. The remaining responses serve as prediction targets. Tables T10, T16 and T17 distinguish the benefit of the measured anchor, the added predictive skill of learned contrasts and the accuracy of selecting among observed treatments.
+
+The joint-rate script reconstructs the median response at each tested rate for yield, soil organic carbon concentration and nitrous oxide. The resulting CSV records endpoint-specific winners and ties in each matched group.
+
+## Supplementary tables
+
+`supplementary_tables/Supplementary_Tables.xlsx` contains the full numerical tables and pre-analysis data-cleaning records cited in the article as repository tables. Its first sheet lists every table.
