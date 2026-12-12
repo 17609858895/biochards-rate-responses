@@ -2,6 +2,8 @@
 
 Raw files are never modified. Output: data_clean/biochar_clean.csv + tables/T01_*.csv
 Rules
+  * verified record corrections are applied first (data_corrections/record_corrections.csv): duplicate entries of the same experiment are merged, two entry errors are corrected,
+    and publications of the same experiment share one StudyID (StudyID_source keeps the source identifier).
   * lnRR recomputed from CK and T means (ln(T/CK)); rows with non-positive means dropped for that endpoint.
   * sampling variance v = SD_T^2/(N_T*T^2) + SD_CK^2/(N_CK*CK^2)   (Hedges et al. 1999)
   * categorical levels harmonised (whitespace/case, feedstock and crop classes)
@@ -12,9 +14,11 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "BiocharDS_V1.0.xlsx"
+RAW = ROOT / "data_raw/BiocharDS_V1.0.xlsx"
 OUT = ROOT / "data_clean"; OUT.mkdir(exist_ok=True)
 TAB = ROOT / "tables"; TAB.mkdir(exist_ok=True)
+CORR = ROOT / "data_corrections" / "record_corrections.csv"
+SUFFIX = ["CK", "CK_SD", "CK_N", "T", "T_SD", "T_N", "RR", "LNRR"]
 
 ENDPOINTS = ["CropYield", "SOC", "TN", "pH", "CNRatio", "DOC", "NH4_N", "NO3_N", "OlsenP", "CEC",
              "K", "Ca", "Mg", "Na", "SMBC", "SMBN", "CO2", "CH4", "N2O", "GWP", "GHGI"]
@@ -91,12 +95,37 @@ def crop_class(x):
     return "vegetable_other"
 
 
+def apply_corrections(df):
+    """Apply the verified record corrections (Supporting Information S1)."""
+    df = df.copy()
+    df.insert(df.columns.get_loc("StudyID") + 1, "StudyID_source", df["StudyID"])
+    if not CORR.exists():
+        return df
+    a = pd.read_csv(CORR)
+    for r in a[a.action == "correct_value"].itertuples():
+        i = df.index[df.row_id == int(r.row_id)][0]
+        df.at[i, r.field] = float(r.new)
+        e = r.field.rsplit("_", 1)[0]
+        ck, t = df.at[i, f"{e}_CK"], df.at[i, f"{e}_T"]
+        df.at[i, f"{e}_RR"] = t / ck
+        df.at[i, f"{e}_LNRR"] = np.log(t / ck)
+    for r in a[a.action == "null_endpoint"].itertuples():
+        i = df.index[df.row_id == int(r.row_id)][0]
+        for suf in SUFFIX:
+            df.at[i, f"{r.field}_{suf}"] = np.nan
+    df = df[~df.row_id.isin(a.loc[a.action == "drop_row", "row_id"].astype(int))].copy()
+    unit = a[a.action == "study_unit"].set_index("StudyID")["new"].astype(int).to_dict()
+    df["StudyID"] = df["StudyID"].map(lambda s: unit.get(int(s), int(s)))
+    return df.reset_index(drop=True)
+
+
 def main():
     df = pd.read_excel(RAW, sheet_name="Sheet1")
     df.columns = [c.strip().replace(" _", "_") for c in df.columns]
     df = df.loc[:, ~df.columns.str.startswith("Unnamed")]
     df.insert(0, "row_id", np.arange(len(df)))
     df = df.rename(columns={"Experiment ID": "ExpID"})
+    df = apply_corrections(df)
     # ---- numeric coercion
     for c in ["NH4_N_initial", "OlsenP_initial", "PyrolysisTemperature_biochar", "OlsenP_RR"]:
         df[c] = num(df[c])
@@ -146,11 +175,12 @@ def main():
     aud = pd.DataFrame(audit)
     aud.to_csv(TAB / "T01_endpoint_audit.csv", index=False)
     # ---- shared-control id (same experiment + same control yield value)
-    key = df["StudyID"].astype(str) + "|" + df["ExpID"].astype(str) + "|" + df["CropYield_CK"].round(6).astype(str)
+    key = df["StudyID"].astype(str) + "|" + df["ExpID"].astype(str) + "|" + df["CropYield_CK"].round(6).astype(str).fillna("nan")
     df["CtrlID"] = key.factorize()[0]
     df["ExpKey"] = (df["StudyID"].astype(str) + "|" + df["ExpID"].astype(str)).factorize()[0]
     df.to_csv(OUT / "biochar_clean.csv", index=False, encoding="utf-8-sig")
-    meta = dict(n_rows=len(df), n_studies=int(df.StudyID.nunique()), n_exps=int(df.ExpKey.nunique()),
+    meta = dict(n_rows=len(df), n_studies=int(df.StudyID.nunique()), n_publications=int(df.StudyID_source.nunique()),
+                n_exps=int(df.ExpKey.nunique()),
                 n_ctrl_groups=int(df.CtrlID.nunique()), endpoints=ENDPOINTS)
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     print(json.dumps(meta))

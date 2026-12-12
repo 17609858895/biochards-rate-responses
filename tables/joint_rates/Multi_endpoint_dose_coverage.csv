@@ -1,0 +1,8 @@
+endpoints,complete_same_row_records,studies_any,experiment_labels,multirate_experiment_labels,studies_with_multirate_labels,matched_control_multirate_groups,studies_with_matched_control_groups,matched_setting_multirate_groups,studies_with_matched_settings,rows_in_matched_settings
+CropYield,1926,285,716,394,173,393,172,312,109,890
+SOC,788,136,294,165,87,164,86,138,56,398
+N2O,470,87,201,106,48,109,47,75,30,184
+CropYield+SOC,677,119,258,141,76,141,75,120,51,340
+CropYield+N2O,340,65,142,79,36,81,35,57,21,139
+SOC+N2O,132,26,59,35,19,37,19,27,11,61
+CropYield+SOC+N2O,130,25,57,35,19,37,19,27,11,61

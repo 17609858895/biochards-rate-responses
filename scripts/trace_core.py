@@ -1,9 +1,9 @@
 """trace_core.py -- Trial-Anchored Contrast Learning (TRACE): pair construction, features, learners.
 
-Notation   i = experiment label, j = treatment row, s = study
+Notation   i = experiment (randomisation unit, shared control), j = treatment row, s = study
    y_ij = ln(T_ij / C_i)                          observed log response ratio
-   y_it - y_ia = ln(T_it / T_ia)                  within-experiment contrast for a pair with a common control.
-                                                  Under an additive response model, a common experiment intercept also cancels.
+   y_it - y_ia = ln(T_it / T_ia)                  within-experiment contrast: the control mean cancels and so
+                                                  does every site-level unobserved effect u_i
    g(x_t, x_a, z_i, y_a)  -> E[y_it - y_ia]       contrast learner, trained ONLY on pairs inside one unit
    prediction with anchor a:   yhat_t|a = y_a + g(.)
    k anchors:                  yhat_t   = sum_a w_a * yhat_t|a

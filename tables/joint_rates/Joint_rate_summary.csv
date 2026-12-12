@@ -1,0 +1,4 @@
+rate_set,studies,groups,treatment_records,joint_best_groups,highest_rate_joint_best,joint_best_share
+All measured rate sets,11,27,61,9,9,0.3333333333333333
+Two rates,9,24,52,9,9,0.375
+Three rates,2,3,9,0,0,0.0

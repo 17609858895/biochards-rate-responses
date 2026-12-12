@@ -1,40 +1,46 @@
-# Biochar rate responses and the value of local measurements across global experiments
+# When higher biochar rates increase yield per hectare but return less per tonne
 
-This repository contains the core analysis code for the BiocharDS study of within-experiment rate responses and prediction in held-out studies. It includes data preparation, covariate benchmarks, trial-anchored contrast learning (TRACE), matched-budget mixed-effects comparisons, residual interval diagnostics and treatment selection.
+A fixed amount of biochar can raise the application rate on one field or extend treatment to more land. This repository contains the data and code for comparing those choices and testing what a local yield measurement adds to the decision.
 
-## Input
+## Reproduce the fixed-supply results
 
-Download the [BiocharDS version 1.0 workbook](https://ndownloader.figshare.com/files/43579383) and save it as `BiocharDS_V1.0.xlsx` in the repository root. The analysis reads `Sheet1`. The source workbook has SHA-256 `483cd75782ce83937b3228e55a0e7e743d8f4fc37b54ea6b564bb0f44022fb20`. The original data are available from [Figshare](https://doi.org/10.6084/m9.figshare.24781737.v1) and described by [Li et al. in Scientific Data](https://doi.org/10.1038/s41597-023-02867-9).
+Use a fresh Python 3.12 environment. From the repository root run the following commands.
 
-## Run
+    python -m pip install -r requirements-allocation.txt
+    python .
+    python check_results.py
 
-Use Python 3.12 and install the listed packages in a clean environment. Run the following from the repository root.
+The first calculation uses NumPy and pandas and writes nine CSV files under tables. The check reports the main yield comparisons, joint outcome counts and treatment selection losses. The calculation uses the included study-held-out predictions. Fitting the prediction models is a separate step.
 
-```shell
-python -m pip install -r requirements.txt
-python scripts/01_build_dataset.py
-python scripts/02_structure_diagnostics.py
-python scripts/14_cobenefit.py
-```
+| Files | Contents |
+|---|---|
+| [Analytical data](data_clean/biochar_clean.csv) | 2,408 treatment–control observations, 355 study groups and 883 experiment identifiers |
+| [Source adjustments](data_corrections/record_corrections.csv) | Article overlap, shared outcome measurements and reported means used in data preparation |
+| [Study-held-out predictions](results/) | Predictions for yield, soil organic carbon, pH, total nitrogen, nitrous oxide and global warming potential |
+| [Joint rate profiles](tables/joint_rates/) | Matched observations and rate rankings for the three outcomes |
+| [Numerical results](supplementary_tables/Supplementary_Tables.xlsx) | Full numerical results across 72 analysis sheets, including study and pair details |
+| [Analysis scripts](scripts/) | Data preparation, prediction, sensitivity analyses and allocation tests |
 
-The cleaning step produces 2,438 treatment–control records from 367 studies and 891 experiment identifiers. Endpoint-specific analyses use the rows with an observed response. In `tables/T14_cobenefit.csv`, the joint improvement frequency is approximately 63% for yield and soil organic carbon and 38% for yield and nitrous oxide. These frequencies refer to matched higher-versus-lower-rate contrasts.
+## Interpreting the results
 
-## Analyses
+The yield comparisons in Allocation_yield_pairs.csv use a common reported control mean, crop and experimental setting. The lower and higher rates are L and H. The columns bL and bH are the yield increments at each rate divided by control yield. The primary subset requires both increments to be positive and the increment at H to be larger. The original observations determine these increments. The response q and incremental operating cost c on additional hectares are scenario inputs.
 
-After cleaning, run each numbered script from the root as above. The prediction benchmarks fit many models in parallel and are computationally intensive. Scripts write intermediate predictions under `results/` and summary CSVs under `tables/`.
+Allocation_land.csv and Allocation_cost.csv give the shares favouring wider coverage. Study resampling keeps all comparisons from a sampled study together. Allocation_three_outcomes.csv compares the lowest and highest rates by majority vote. A common optimum considers all observed rates and allows ties.
 
-| Script | Purpose and prerequisites |
-| --- | --- |
-| 03 | Fixed-configuration benchmarks for random-row and study-held-out splits. |
-| 04 | Fixed-configuration anchored models and their comparators. |
-| 05 | Pooled and within-experiment rate associations and exploratory subgroup estimates. |
-| 10 | Study-grouped nested tuning of anchored learners and calibration baselines. Writes ordered anchor–target predictions, selected settings and study-bootstrap comparisons. |
-| 11 | Nested tuning of covariate-only benchmarks under both split schemes. |
-| 13 | After 10, calculates empirical residual widths and coverage across validation folds. Other-fold residuals may come from models that used focal-fold studies during fitting. |
-| 14 | Joint endpoint gains across rate contrasts sharing experiment, treatment code, biochar type and pyrolysis temperature. Runs directly after 01. |
-| 16 | After 10, compares predictive skill and treatment-selection accuracy and assesses stability. Its time split uses publication year. |
-| 17 | After 10, fits same-budget BLUP and Mundlak comparators, matches anchor–target pairs, and summarises the incremental skill associated with learned contrasts. |
-| 18 | After 05, cross-fits within-experiment and correlated-effects DML specifications by study. The `within_fe_dml` identifier from script 05 refers to an earlier linear covariate adjustment. |
-| 19 | Checks how rate estimates change after matching the observed control value within experiment. To also run the fixed-model prediction sensitivity, run 04 first, then `python scripts/19_strict_unit.py predict`. |
+In the prediction data, a and t are zero-based indices within each endpoint's observed rows in the original order. Each ordered pair occurs in three validation repetitions. The nested predictions supply the observed responses, persistence and TRACE. The equalised predictions supply the Mundlak ensemble before and after calibration. The script checks study membership, fold assignment and the alignment of both files.
 
-The shared modules `common.py` and `trace_core.py` define experiment grouping, fold assignment, metrics, ordered pair construction and contrast features. Cross-study tests with an anchor deliberately reveal one measurement from an experiment in the withheld study. The remaining responses serve as prediction targets. Tables T10, T16 and T17 distinguish the benefit of the measured anchor, the added predictive skill of learned contrasts and the accuracy of selecting among observed treatments.
+Allocation_choices.csv gives the predicted return differences over the area reachable at L. Positive differences favour L. Allocation_loss.csv gives mean loss as a percentage of reference output and differences in percentage points. Allocation_spacing_targets.csv gives the relative target position and squared errors from the two anchors. The paired comparisons use the same interior alternatives.
+
+## Data sources and model fitting
+
+The source is [BiocharDS version 1.0](https://doi.org/10.6084/m9.figshare.c.6622375.v1) by [Li et al.](https://doi.org/10.1038/s41597-023-02867-9). The [original spreadsheet](https://doi.org/10.6084/m9.figshare.24781737.v1) is available under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). It contains 2,438 records from 367 publication entries. To rebuild the analytical file, save the spreadsheet as data_raw/BiocharDS_V1.0.xlsx and run the following commands in the allocation environment.
+
+    python -m pip install openpyxl==3.1.5
+    python scripts/01_build_dataset.py
+    python scripts/joint_rate_profiles.py --check-rankings tables/joint_rates/Joint_dose_rankings.csv
+
+The cleaned file preserves the original row identifiers. The control group labels in CtrlID are descriptive. The matching procedures use the control means and conditions specified in the article.
+
+For model fitting, install requirements.txt in a separate environment. Run scripts/10_nested_tuning.py for the study-grouped contrasts and scripts/17_equalised_baselines.py for the comparators with the same tuning budget. Refitting replaces the prediction CSVs, so use a separate checkout to compare new predictions with the supplied ones. The covariate-only tuning grid is in tables/Covariate_tuning_grid.csv.
+
+With all six pairs of prediction files available, scripts/21_option_c_analyses.py computes the rate curves, crop interactions and calibration comparisons. The additional sensitivity calculations are in scripts/22_reviewer_rigor_analyses.py and scripts/23_bop_kernel_profile.py. The bounded kernel comparisons are exploratory because the residuals used for fitting can draw on the evaluation fold. The allocation test in scripts/24_allocation_decisions.py uses TRACE and the specified reference methods.

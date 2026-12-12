@@ -1,0 +1,97 @@
+﻿action,row_id,StudyID,field,old,new,rule,evidence
+correct_value,2417.0,362,CropYield_T,3.76,37.6,R5,"Zhang X. et al. 2021, Acta Scientiae Circumstantiae 41(1):21-28, Table 2: economic yield at 2250 kg/ha biochar 37 600 +/- 788 kg/ha (decimal entry error)"
+correct_value,2304.0,338,CropYield_T,0.6,9.6,R5,same record in StudyID 335 (row 2256) is 9.600; the entry is then removed under R2
+correct_value,1704.0,237,GWP_T,464.51,964.51,R5,duplicate entry 354 (row 2382) gives 964.51; the row's CH4 and N2O give 964.5 and GHGI x yield gives 964.4
+correct_value,1708.0,237,GWP_CK,1137.71,2137.71,R5,duplicate entry 354 (row 2386) gives 2137.71; the row's CH4 and N2O give 2139.9
+correct_value,1709.0,237,GWP_CK,1137.71,2137.71,R5,duplicate entry 354 (row 2387) gives 2137.71; the row's CH4 and N2O give 2139.9
+drop_row,2302.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2254
+drop_row,2303.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2255
+drop_row,2304.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2256
+drop_row,2305.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2257
+drop_row,2306.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2258
+drop_row,2307.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2259
+drop_row,2308.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2260
+drop_row,2309.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2261
+drop_row,2310.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2262
+drop_row,2311.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2263
+drop_row,2312.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2264
+drop_row,2313.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2265
+drop_row,2314.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2266
+drop_row,2315.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2267
+drop_row,2316.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2268
+drop_row,2317.0,338,,,,R2,all 16 yield records reproduced in StudyID 335 (one after correcting an entry error); retained in StudyID 335 row 2269
+note,2384.0,354,N2O,,,R2,same log response ratio as the retained entry; control and treatment differ by a common factor
+note,2385.0,354,N2O,,,R2,same log response ratio as the retained entry; control and treatment differ by a common factor
+drop_row,2382.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1704
+drop_row,2383.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1705
+drop_row,2384.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1706
+drop_row,2385.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1707
+drop_row,2386.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1708
+drop_row,2387.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1709
+drop_row,2388.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1710
+drop_row,2389.0,354,,,,R2,Chinese-language entry of the same paper as StudyID 237; retained in StudyID 237 row 1711
+drop_row,2186.0,319,,,,R2,all 4 yield records reproduced in StudyID 318; retained in StudyID 318 row 2182
+drop_row,2187.0,319,,,,R2,all 4 yield records reproduced in StudyID 318; retained in StudyID 318 row 2183
+drop_row,2188.0,319,,,,R2,all 4 yield records reproduced in StudyID 318; retained in StudyID 318 row 2184
+drop_row,2189.0,319,,,,R2,all 4 yield records reproduced in StudyID 318; retained in StudyID 318 row 2185
+drop_row,1264.0,177,,,,R2,both yield records reproduced in StudyID 176; retained in StudyID 176 row 1261
+drop_row,1265.0,177,,,,R2,both yield records reproduced in StudyID 176; retained in StudyID 176 row 1262
+null_endpoint,24.0,5,pH,8.15 -> 8.24 at 20 t/ha,,R3,identical record retained in StudyID 307 row 2115 (13 vs 12 endpoints in the row)
+null_endpoint,25.0,5,pH,8.15 -> 8.38 at 40 t/ha,,R3,identical record retained in StudyID 307 row 2113 (13 vs 12 endpoints in the row)
+null_endpoint,24.0,5,NH4_N,1.3 -> 1.63 at 20 t/ha,,R3,identical record retained in StudyID 307 row 2115 (13 vs 12 endpoints in the row)
+null_endpoint,25.0,5,NH4_N,1.3 -> 1.98 at 40 t/ha,,R3,identical record retained in StudyID 307 row 2116 (13 vs 12 endpoints in the row)
+null_endpoint,24.0,5,NO3_N,20.4 -> 20.3 at 20 t/ha,,R3,identical record retained in StudyID 307 row 2115 (13 vs 12 endpoints in the row)
+null_endpoint,25.0,5,NO3_N,20.4 -> 20 at 40 t/ha,,R3,identical record retained in StudyID 307 row 2116 (13 vs 12 endpoints in the row)
+null_endpoint,24.0,5,N2O,0.21 -> 0.24 at 20 t/ha,,R3,identical record retained in StudyID 307 row 2115 (13 vs 12 endpoints in the row)
+null_endpoint,25.0,5,N2O,0.21 -> 0.23 at 40 t/ha,,R3,identical record retained in StudyID 307 row 2116 (13 vs 12 endpoints in the row)
+null_endpoint,477.0,72,CropYield,12.8 -> 13.9 at 24 t/ha,,R3,identical record retained in StudyID 29 row 228 (14 vs 10 endpoints in the row)
+null_endpoint,479.0,72,CropYield,12.8 -> 13.9 at 24 t/ha,,R3,identical record retained in StudyID 29 row 228 (14 vs 9 endpoints in the row)
+null_endpoint,481.0,72,CropYield,12.8 -> 13.9 at 24 t/ha,,R3,identical record retained in StudyID 29 row 228 (14 vs 9 endpoints in the row)
+null_endpoint,478.0,72,CropYield,12.8 -> 13.2 at 48 t/ha,,R3,identical record retained in StudyID 29 row 229 (14 vs 10 endpoints in the row)
+null_endpoint,480.0,72,CropYield,12.8 -> 13.2 at 48 t/ha,,R3,identical record retained in StudyID 29 row 229 (14 vs 9 endpoints in the row)
+null_endpoint,482.0,72,CropYield,12.8 -> 13.2 at 48 t/ha,,R3,identical record retained in StudyID 29 row 229 (14 vs 9 endpoints in the row)
+null_endpoint,713.0,95,CropYield,2.683 -> 3.328 at 10 t/ha,,R3,identical record retained in StudyID 94 row 709 (4 vs 4 endpoints in the row)
+null_endpoint,715.0,95,CropYield,2.683 -> 4.327 at 10 t/ha,,R3,identical record retained in StudyID 94 row 710 (4 vs 4 endpoints in the row)
+null_endpoint,717.0,95,CropYield,3.827 -> 4.327 at 10 t/ha,,R3,identical record retained in StudyID 94 row 711 (4 vs 4 endpoints in the row)
+null_endpoint,1643.0,229,CropYield,5 -> 7.75 at 10 t/ha,,R3,identical record retained in StudyID 175 row 1256 (9 vs 4 endpoints in the row)
+null_endpoint,1644.0,229,CropYield,5 -> 8.04 at 20 t/ha,,R3,identical record retained in StudyID 175 row 1257 (9 vs 4 endpoints in the row)
+null_endpoint,1642.0,229,CropYield,5 -> 8.13 at 5 t/ha,,R3,identical record retained in StudyID 175 row 1255 (9 vs 4 endpoints in the row)
+null_endpoint,1269.0,178,CropYield,5.37 -> 6.66 at 20 t/ha,,R3,identical record retained in StudyID 176 row 1261 (11 vs 4 endpoints in the row)
+null_endpoint,1266.0,178,CropYield,7.38 -> 8.07 at 20 t/ha,,R3,identical record retained in StudyID 176 row 1258 (6 vs 4 endpoints in the row)
+null_endpoint,1271.0,178,CropYield,5.37 -> 7.25 at 40 t/ha,,R3,identical record retained in StudyID 176 row 1263 (11 vs 4 endpoints in the row)
+null_endpoint,1270.0,178,CropYield,5.37 -> 7.32 at 40 t/ha,,R3,identical record retained in StudyID 176 row 1262 (11 vs 4 endpoints in the row)
+null_endpoint,1267.0,178,CropYield,7.38 -> 8.55 at 40 t/ha,,R3,identical record retained in StudyID 176 row 1259 (6 vs 4 endpoints in the row)
+null_endpoint,1480.0,208,CropYield,6.38 -> 7.74 at 20 t/ha,,R3,identical record retained in StudyID 317 row 2176 (5 vs 4 endpoints in the row)
+null_endpoint,1482.0,208,CropYield,6.67 -> 6.63 at 20 t/ha,,R3,identical record retained in StudyID 317 row 2178 (5 vs 4 endpoints in the row)
+null_endpoint,2180.0,317,CropYield,6.67 -> 8.33 at 20 t/ha,,R3,identical record retained in StudyID 208 row 1484 (8 vs 5 endpoints in the row)
+null_endpoint,1474.0,208,CropYield,8.38 -> 8.18 at 20 t/ha,,R3,identical record retained in StudyID 237 row 1704 (9 vs 4 endpoints in the row)
+null_endpoint,1476.0,208,CropYield,8.38 -> 9 at 20 t/ha,,R3,identical record retained in StudyID 237 row 1706 (9 vs 8 endpoints in the row)
+null_endpoint,2175.0,317,CropYield,6.38 -> 6.36 at 40 t/ha,,R3,identical record retained in StudyID 208 row 1479 (8 vs 5 endpoints in the row)
+null_endpoint,1481.0,208,CropYield,6.38 -> 8.17 at 40 t/ha,,R3,identical record retained in StudyID 317 row 2177 (5 vs 4 endpoints in the row)
+null_endpoint,1483.0,208,CropYield,6.67 -> 6.8 at 40 t/ha,,R3,identical record retained in StudyID 317 row 2179 (5 vs 4 endpoints in the row)
+null_endpoint,2181.0,317,CropYield,6.67 -> 8.55 at 40 t/ha,,R3,identical record retained in StudyID 208 row 1485 (8 vs 5 endpoints in the row)
+null_endpoint,1475.0,208,CropYield,8.38 -> 8.29 at 40 t/ha,,R3,identical record retained in StudyID 237 row 1705 (9 vs 4 endpoints in the row)
+null_endpoint,1477.0,208,CropYield,8.38 -> 9.1 at 40 t/ha,,R3,identical record retained in StudyID 237 row 1707 (9 vs 8 endpoints in the row)
+null_endpoint,1474.0,208,N2O,0.11 -> 0.11 at 20 t/ha,,R3,identical record retained in StudyID 237 row 1704 (9 vs 4 endpoints in the row)
+null_endpoint,1477.0,208,N2O,0.11 -> 0.087 at 40 t/ha,,R3,identical record retained in StudyID 237 row 1707 (9 vs 8 endpoints in the row); identity established through the removed duplicate entry
+null_endpoint,1475.0,208,N2O,0.11 -> 0.17 at 40 t/ha,,R3,identical record retained in StudyID 237 row 1705 (9 vs 4 endpoints in the row)
+null_endpoint,1867.0,265,SOC,9.6 -> 10.28 at 2.5 t/ha,,R3,identical record retained in StudyID 266 row 1879 (3 vs 2 endpoints in the row)
+null_endpoint,1868.0,265,SOC,9.6 -> 10.37 at 5 t/ha,,R3,identical record retained in StudyID 266 row 1880 (3 vs 2 endpoints in the row)
+null_endpoint,1869.0,265,SOC,9.6 -> 11.09 at 7.5 t/ha,,R3,identical record retained in StudyID 266 row 1881 (3 vs 2 endpoints in the row)
+study_unit,,5,StudyID,5,5.0,R4,"Zhang A. et al. 2012 (Plant Soil 351:263) and Liu Y. 2012 (Chinese; Liu Y. is co-author of the former): same Henan site (34.53 N, 115.5 E), wheat-straw biochar (C 467 g/kg) at 20 and 40 t/ha; identical N2O, pH, NH4-N and NO3-N records."
+study_unit,,307,StudyID,307,5.0,R4,"Zhang A. et al. 2012 (Plant Soil 351:263) and Liu Y. 2012 (Chinese; Liu Y. is co-author of the former): same Henan site (34.53 N, 115.5 E), wheat-straw biochar (C 467 g/kg) at 20 and 40 t/ha; identical N2O, pH, NH4-N and NO3-N records."
+study_unit,,29,StudyID,29,29.0,R4,"Wang C. et al. 2018 (4-year experiment) and Liu J. et al. 2014: same double-rice site (28.55 N, 113.3 E), wheat-straw biochar (500 C, C 418.3 g/kg) at 24 and 48 t/ha; identical first-year yields."
+study_unit,,72,StudyID,72,29.0,R4,"Wang C. et al. 2018 (4-year experiment) and Liu J. et al. 2014: same double-rice site (28.55 N, 113.3 E), wheat-straw biochar (500 C, C 418.3 g/kg) at 24 and 48 t/ha; identical first-year yields."
+study_unit,,94,StudyID,94,94.0,R4,"Dawar K. et al. 2021, Sci. Rep. 11:17413 and Sci. Rep. 11:16774 (2017-18 wheat season, Peshawar): both papers report identical grain yields for control, urea, 10 t/ha biochar and urea + 10 t/ha biochar (2683, 3827, 3328, 4327 kg/ha); site descriptions and biochars differ, N2O values differ."
+study_unit,,95,StudyID,95,94.0,R4,"Dawar K. et al. 2021, Sci. Rep. 11:17413 and Sci. Rep. 11:16774 (2017-18 wheat season, Peshawar): both papers report identical grain yields for control, urea, 10 t/ha biochar and urea + 10 t/ha biochar (2683, 3827, 3328, 4327 kg/ha); site descriptions and biochars differ, N2O values differ."
+study_unit,,175,StudyID,175,175.0,R4,"Wang S. et al. 2022 and Shi Y. et al. 2022: same Yellow River Delta site (37.48 N, 118.05 E), cotton-straw biochar (800 C, C 687 g/kg) at 5, 10 and 20 t/ha; identical maize yields."
+study_unit,,229,StudyID,229,175.0,R4,"Wang S. et al. 2022 and Shi Y. et al. 2022: same Yellow River Delta site (37.48 N, 118.05 E), cotton-straw biochar (800 C, C 687 g/kg) at 5, 10 and 20 t/ha; identical maize yields."
+study_unit,,176,StudyID,176,176.0,R4,"Yang S. et al. 2019, 2019 and 2018: controlled-irrigation paddy in the Taihu Lake region, rice-straw biochar at 20 and 40 t/ha; identical rice yields (177 entirely reproduced in 176)."
+study_unit,,178,StudyID,178,176.0,R4,"Yang S. et al. 2019, 2019 and 2018: controlled-irrigation paddy in the Taihu Lake region, rice-straw biochar at 20 and 40 t/ha; identical rice yields (177 entirely reproduced in 176)."
+study_unit,,208,StudyID,208,208.0,R4,"Liu X. et al. 2012 cross-site experiment (co-authors include Qu J.), Zhang B. 2012 (one site, two rice cycles; 237 and 354 are the English and Chinese entries of the same paper) and Qu J. 2012 (late rice at two sites): same wheat-straw biochar at 20 and 40 t/ha with and without N; identical yield and N2O records."
+study_unit,,237,StudyID,237,208.0,R4,"Liu X. et al. 2012 cross-site experiment (co-authors include Qu J.), Zhang B. 2012 (one site, two rice cycles; 237 and 354 are the English and Chinese entries of the same paper) and Qu J. 2012 (late rice at two sites): same wheat-straw biochar at 20 and 40 t/ha with and without N; identical yield and N2O records."
+study_unit,,317,StudyID,317,208.0,R4,"Liu X. et al. 2012 cross-site experiment (co-authors include Qu J.), Zhang B. 2012 (one site, two rice cycles; 237 and 354 are the English and Chinese entries of the same paper) and Qu J. 2012 (late rice at two sites): same wheat-straw biochar at 20 and 40 t/ha with and without N; identical yield and N2O records."
+study_unit,,265,StudyID,265,265.0,R4,"Guo S. 2023 and 2022: same fluvo-aquic site (34.52 N, 115.4-115.7 E), maize-straw biochar (500 C, C 437.82 g/kg) at 2.5, 5 and 7.5 t/ha; identical SOC records and identical treatment yields."
+study_unit,,266,StudyID,266,265.0,R4,"Guo S. 2023 and 2022: same fluvo-aquic site (34.52 N, 115.4-115.7 E), maize-straw biochar (500 C, C 437.82 g/kg) at 2.5, 5 and 7.5 t/ha; identical SOC records and identical treatment yields."
+study_unit,,318,StudyID,318,318.0,R4,"Shi D. 2021 (two Chinese papers): same site (27.76 N, 108.19 E), rice-straw biochar (450 C, C 667.22 g/kg) at 2.5-10 t/ha; all four yields of 319 identical to 318."
+study_unit,,335,StudyID,335,335.0,R4,"Wei Y. 2019 and 2022: same black-soil slope-plot experiment, maize-straw biochar (450 C) at 25-100 t/ha over four years; 15 of 16 yield records identical, the 16th is an entry error (0.600 for 9.600)."
