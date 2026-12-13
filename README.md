@@ -10,7 +10,7 @@ Use a fresh Python 3.12 environment. From the repository root run the following 
     python .
     python check_results.py
 
-The first calculation uses NumPy and pandas and writes nine CSV files under tables. The check reports the main yield comparisons, joint outcome counts and treatment selection losses. The calculation uses the included study-held-out predictions. Fitting the prediction models is a separate step.
+The first calculation uses NumPy and pandas and writes nine CSV files under tables. The check reports the yield comparisons for all co-treatment codes, joint outcome counts and treatment selection losses. The calculation uses the included study-held-out predictions. Fitting the prediction models is a separate step.
 
 | Files | Contents |
 |---|---|
@@ -21,9 +21,19 @@ The first calculation uses NumPy and pandas and writes nine CSV files under tabl
 | [Numerical results](supplementary_tables/Supplementary_Tables.xlsx) | Full numerical results across 72 analysis sheets, including study and pair details |
 | [Analysis scripts](scripts/) | Data preparation, prediction, sensitivity analyses and allocation tests |
 
+## Reproduce the returns per tonne of biochar
+
+The article reports returns per tonne only for records in which biochar was the only input added to the control (code B). After the commands above, run
+
+    python -m pip install scipy scikit-learn
+    python scripts/25_biochar_only_returns.py
+    python check_results.py
+
+This writes the Returns CSV files under tables. They hold the 342 primary yield pairs by subset, the response and cost scenarios, the results expected if yield gains were proportional to the rate or absent, the three-outcome choices and the losses from each rule for choosing a rate. The simulation uses 4,000 replicates and a fixed seed.
+
 ## Interpreting the results
 
-The yield comparisons in Allocation_yield_pairs.csv use a common reported control mean, crop and experimental setting. The lower and higher rates are L and H. The columns bL and bH are the yield increments at each rate divided by control yield. The primary subset requires both increments to be positive and the increment at H to be larger. The original observations determine these increments. The response q and incremental operating cost c on additional hectares are scenario inputs.
+The yield comparisons in Allocation_yield_pairs.csv use a common reported control mean, crop and experimental setting. The lower and higher rates are L and H. The columns bL and bH are the yield increments at each rate divided by control yield. The column subset_414 marks pairs in which both increments are positive and the increment at H is larger, for all co-treatment codes. The article's primary comparison is the part of this subset with code B. The original observations determine these increments. The response q and incremental operating cost c on additional hectares are scenario inputs.
 
 Allocation_land.csv and Allocation_cost.csv give the shares favouring wider coverage. Study resampling keeps all comparisons from a sampled study together. Allocation_three_outcomes.csv compares the lowest and highest rates by majority vote. A common optimum considers all observed rates and allows ties.
 
