@@ -29,7 +29,18 @@ The primary comparison uses returns per tonne from records in which biochar was 
     python scripts/25_biochar_only_returns.py
     python check_results.py
 
-This writes the Returns CSV files under tables. They hold the 342 primary yield pairs by subset, the response and cost scenarios, the results expected if yield gains were proportional to the rate or absent, the three-outcome choices and the losses from each rule for choosing a rate. The simulation uses 4,000 replicates and a fixed seed.
+This writes the Returns CSV files under tables. They hold the 342 primary yield pairs by subset, the response and cost scenarios, the results expected if yield gains were proportional to the rate or absent, the three-outcome choices and the losses from each rule for choosing a rate. The simulation uses 4,000 replicates per setting of the assumptions. In the common-elasticity scenario, the elasticity was calibrated to approximate the observed overall share favouring the lower rate.
+
+[Yield subgroups](supplementary_tables/Returns_yield_checks.csv) and [simulation results](supplementary_tables/Returns_benchmark.csv) contain the mean-gain groups in Fig. 4c and Tables S18 and S41. Grouping by the mean of the two gains gives lower-rate shares of 63.3%, 66.4% and 65.3%. Grouping by the lower-rate gain uses the same quantity to classify a pair and decide its ranking. A common decline in return per tonne across all settings reproduces much of the gradient under that grouping.
+
+[Choice results](supplementary_tables/Returns_loss.csv) distinguish switches to the higher candidate from all decisions. In the 39 matched series, TRACE made four incorrect switches following a measurement at the highest rate and one following a measurement at the lowest. Both designs also missed ten beneficial switches. The [three-outcome data](supplementary_tables/Returns_three_outcomes.csv) distinguish a change from high to low in 13 groups from a final lower-rate majority in 15 of 17 groups.
+
+## Plot the six panels of Figure 4
+
+After both calculations, install Matplotlib and run the plotting script. It writes a PDF and PNG under figures. Panel b highlights both the proportion of pairs and the mean harvest difference at a relative response of 60%. Panel e expresses losses relative to the better candidate in each series.
+
+    python -m pip install matplotlib
+    python scripts/plot_figure_4.py
 
 ## How often and by how much does spreading help?
 
@@ -39,7 +50,7 @@ With the same supply, the higher rate H covers one hectare and the lower rate L 
 
 The reference is control yield on the first hectare multiplied by H/L. With c = 0 the difference is in percentage points of reference output. With costs it is in percentage points of the corresponding harvest value. Each difference uses the control output for its own matched pair. Averaging gives each pair equal weight. The first field supplies observed yields. Responses on the extra land and operating costs are scenarios.
 
-* [Returns_land.csv](supplementary_tables/Returns_land.csv) gives the share of all 342 pairs favouring spreading and the mean signed difference over 101 values of q at zero cost. Ties stay in the denominator. Positive differences favour spreading. The mean_win_pp and mean_loss_pp columns are signed means conditional on a win or loss.
+* [Returns_land.csv](supplementary_tables/Returns_land.csv) gives the share of all 342 pairs favouring spreading and the mean signed difference over 101 values of q at zero cost. Ties stay in the denominator. On the 1% grid the pointwise 95% study-bootstrap interval for the mean difference lies below zero through q = 0.54 and above zero from q = 0.87. Positive differences favour spreading. The mean_win_pp and mean_loss_pp columns are signed means conditional on a win or loss.
 * [Returns_cost.csv](supplementary_tables/Returns_cost.csv) adds operating costs for selected values of q (Table S21). At q = 0.60 and zero cost, 175 pairs favour spreading, but the other 167 lose more on average. The overall mean difference is −0.94 percentage points with a 95% interval spanning zero.
 * [Returns_balance.csv](supplementary_tables/Returns_balance.csv) gives median_q (the median of the pairwise break-even responses), mean_zero_q (the response where the pair-weighted mean difference is zero), their paired difference gap_q and the alternative root with studies weighted equally. The response fractions can exceed one. All intervals use the same 10,000 whole-study draws and are pointwise. The estimated gap at zero cost is uncertain.
 

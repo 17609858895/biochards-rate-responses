@@ -47,7 +47,9 @@ def main():
     print("Biochar only: lower rate preferred in 224 of 342 pairs (65.5%), 52.4% expected under proportional gains.")
     print("Biochar only: TRACE changed the choice in 10 of 124 series.")
 
-    for name in ["Returns_land.csv", "Returns_cost.csv", "Returns_balance.csv"]:
+    for name in ["Returns_land.csv", "Returns_cost.csv", "Returns_balance.csv", "Returns_loss.csv",
+                 "Returns_benchmark.csv", "Returns_yield_checks.csv", "Returns_three_outcomes.csv",
+                 "Returns_SOC_subsets.csv"]:
         pd.testing.assert_frame_equal(pd.read_csv(root / "tables" / name),
                                       pd.read_csv(root / "supplementary_tables" / name),
                                       check_dtype=False, atol=1e-7, rtol=1e-7)
@@ -79,6 +81,31 @@ def main():
     assert [round(land.loc[1, x], 2) for x in ["mean_pp", "mean_lo", "mean_hi"]] == [3.44, 1.25, 5.58]
     assert [round(100 * roots.loc[0, x], 1) for x in ["median_q", "mean_zero_q"]] == [58.6, 68.6]
     assert roots.loc[0, "gap_lo"] < 0 < roots.loc[0, "gap_hi"]
+    group = pd.read_csv(root / "tables" / "Returns_yield_checks.csv")
+    bins = group[group.group == "Mean gain (%)"]
+    assert list(zip(bins.pairs, bins.lower)) == [(30, 19), (110, 73), (202, 132)]
+    assert list((bins.share * 100).round(1)) == [63.3, 66.4, 65.3]
+    benchmarks = pd.read_csv(root / "tables" / "Returns_benchmark.csv")
+    cols = ["mean gain ≤5", "mean gain >5–15", "mean gain >15"]
+    assert list((benchmarks.loc[0, cols].astype(float) * 100).round(1)) == [44.3, 52.0, 54.5]
+    common = benchmarks[benchmarks["case"] == "Same elasticity in every setting"].iloc[0]
+    assert list((common[cols].astype(float) * 100).round(1)) == [52.1, 61.3, 71.5]
+    assert land[land.mean_hi < 0].index.max() == .54
+    assert land[land.mean_lo > 0].index.min() == .87
+    assert ((land.loc[.55:.86, "mean_lo"] <= 0) & (land.loc[.55:.86, "mean_hi"] >= 0)).all()
+    outcomes = pd.read_csv(root / "tables" / "Returns_three_outcomes.csv")
+    assert len(outcomes) == 17
+    assert ((outcomes.area_majority == "high") & (outcomes.tonne_majority == "low")).sum() == 13
+    assert (outcomes.tonne_majority == "low").sum() == 15
+    decisions = pd.read_csv(root / "tables" / "Returns_choices.csv")
+    for anchor, wrong_switches, total_errors in [("High anchor", 4, 14), ("Low anchor", 1, 11)]:
+        group = decisions[(decisions.Treatment == "B") & (decisions.design == anchor)]
+        switch = group.TRACE < 0
+        incorrect = switch & (group.observed_gap > 1e-9)
+        missed = ~switch & (group.observed_gap < -1e-9)
+        assert (len(group), incorrect.sum(), (incorrect | missed).sum()) == (39, wrong_switches, total_errors)
+    print("Mean-gain groups and pointwise intervals agree with the reported comparisons.")
+    print("Incorrect switches to the higher option: 4 and 1. All errors: 14 and 11.")
     print("At 60% response, spreading wins 175 of 342 comparisons and the mean difference is -0.94 pp.")
     print("At equal response, the mean yield advantage of spreading is 3.44 pp of reference output.")
 

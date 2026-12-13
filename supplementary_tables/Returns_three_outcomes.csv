@@ -1,0 +1,18 @@
+﻿StudyID,ExpID,CropYield_CK,SOC_CK,N2O_CK,Treatment,Type_biochar,PyrolysisTemperature_biochar,CropType,TrialDuration,SoilDepth,Country,n_rates,low,high,area_majority,area_joint_best_including_ties,tonne_majority,tonne_joint_best_including_ties,switch_to_low
+3,3_1,8.6,23.5,0.76,B,Wheat straw,375,Rice,150,15,China,2,10,40,high,False,low,False,True
+4,4_1,7.6,23.2,1.99,B,Wheat straw,375,Rice,365,15,China,2,10,20,high,True,low,False,True
+4,4_2,7.6,23.5,4.5,B,Wheat straw,375,Rice,365,15,China,2,20,40,high,False,low,False,True
+16,16_1,17.1,14.7,5.7,B,Wheat straw,400,Vegetable,90,20,China,2,20,40,low,False,high,False,False
+42,42_1,8.71,4.19,1.31,B,Wheat straw,450,Maize,480,15,China,2,20,40,high,True,low,False,True
+42,42_1,8.71,5.97,2.6,B,Wheat straw,450,Maize,480,15,China,2,20,40,high,True,low,False,True
+42,42_2,9.06,4.57,0.39,B,Wheat straw,450,Maize,480,15,China,2,20,40,low,False,low,False,False
+42,42_2,9.06,5.54,0.86,B,Wheat straw,450,Maize,480,15,China,2,20,40,high,True,low,True,True
+108,108_1,6.2,11.52,0.23,B,Wheat straw,450,Rice,120,15,China,2,20,40,high,False,low,False,True
+173,173_1,5.58,41.4,0.1125,B,Wood,500,Rice,30,30,India,2,25,35,high,False,low,False,True
+208,237_1,8.38,5.73,0.11,B,Wheat straw,450,Rice,730,15,China,2,20,40,high,False,high,False,False
+208,237_2,6.12,5.92,3.66,B,Wheat straw,450,Rice,730,15,China,2,20,40,high,False,low,True,True
+209,209_1,6.65,11.6,1.22,B,Wheat straw,375,Maize,1215,15,China,2,10,40,high,False,low,True,True
+209,209_2,7.62,12.55,0.58,B,Wheat straw,375,Wheat,1215,15,China,2,10,40,high,True,low,False,True
+209,209_4,8.31,11.35,2.79,B,Wheat straw,375,Maize,1215,15,China,2,10,40,high,True,low,False,True
+228,228_1,6.73977,7.4,0.755987,B,Rice Straw,500,Wheat,1825,15,China,3,2.25,11.25,high,False,low,False,True
+228,228_2,9.40437,7.4,1.06667,B,Rice Straw,500,Maize,1825,15,China,3,2.25,11.25,low,False,low,False,False

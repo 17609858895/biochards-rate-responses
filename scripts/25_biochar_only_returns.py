@@ -76,6 +76,10 @@ def yield_checks(df, pairs):
             ("Duration", "≤1 year", q[q.TrialDuration <= 365]), ("Duration", ">1 year", q[q.TrialDuration > 365])]
     for lab, lo, hi in GAIN:
         rows.append(("Gain at lower rate (%)", lab, q[(q.bL > lo) & (q.bL <= hi)]))
+    # Group pairs by the average of the two yield gains so that both rates carry equal weight.
+    middle = (q.bL + q.bH) / 2
+    for lab, lo, hi in GAIN:
+        rows.append(("Mean gain (%)", lab, q[(middle > lo) & (middle <= hi)]))
     for lab, lo, hi in [("<5.5", -1, 5.5), ("5.5–6.5", 5.5, 6.5), ("6.5–7.5", 6.5, 7.5), ("≥7.5", 7.5, 15)]:
         rows.append(("Initial pH", lab, q[(q.pH >= lo) & (q.pH < hi)]))
     for lab, lo, hi in [("≤5", 0, 5), (">5–10", 5, 10), (">10–20", 10, 20), (">20", 20, 1e9)]:
@@ -181,13 +185,14 @@ def benchmark(df, observed, reps=4000):
     """Share favouring the lower rate if true gains were proportional to the rate, given reported errors.
 
     One control draw and one draw per rate in each matched setting, followed by the selection rule and the
-    pairing used for the observed data.
+    pairing used for the observed data. A last case gives every setting the same elasticity of the gain per
+    tonne, calibrated to approximate the observed share.
     """
     s = df[(df.CropYield_T > 0) & (df.CropYield_CK > 0) & (df.BiocharAddition > 0) & df.Treatment.eq("B")].copy()
     s["base"] = s.CropYield_CK.round(8)
     for k in ("T", "CK"):
         s["se_" + k] = s[f"CropYield_{k}_SD"] / np.sqrt(s[f"CropYield_{k}_N"]) / s.CropYield_CK
-    rate, slope, se, se_c, group, a, b, st = [], [], [], [], [], [], [], []
+    rate, gain, slope, se, se_c, group, a, b, st = [], [], [], [], [], [], [], [], []
     n = g_id = 0
     for key, g in s.dropna(subset=KEYS).groupby(KEYS):
         m = g.groupby("BiocharAddition")[["CropYield_T", "CropYield_CK", "se_T", "se_CK"]].median()
@@ -198,42 +203,63 @@ def benchmark(df, observed, reps=4000):
             for j in range(i + 1, len(r)):
                 if r[j] > 1.01 * r[i]:
                     a.append(n + i); b.append(n + j); st.append(key[0])
-        rate += list(r); slope += [(r @ y) / (r @ r)] * len(r); se += list(m.se_T); se_c.append(m.se_CK.iloc[0])
+        rate += list(r); gain += list(y); slope += [(r @ y) / (r @ r)] * len(r); se += list(m.se_T); se_c.append(m.se_CK.iloc[0])
         group += [g_id] * len(r); n += len(r); g_id += 1
-    rate, slope, se, se_c, group, a, b, st = map(np.asarray, (rate, slope, se, se_c, group, a, b, st))
+    rate, gain, slope, se, se_c, group, a, b, st = map(np.asarray, (rate, gain, slope, se, se_c, group, a, b, st))
     codes, double = np.unique(st, return_inverse=True)[1], np.isclose(rate[b], 2 * rate[a])
+
+    def simulate(true, scale, reps):
+        rng, res = np.random.default_rng(SEED), []
+        for _ in range(reps):
+            c = 1 + scale * se_c[group] * rng.standard_normal(g_id)[group]
+            y = (1 + true + scale * se * rng.standard_normal(n)) / c - 1
+            keep = (y[a] > 0) & (y[b] > y[a] + EPS)
+            win = y[a] / rate[a] > y[b] / rate[b] + EPS
+            cnt = np.bincount(codes[keep], minlength=codes.max() + 1)
+            num = np.bincount(codes[keep], win[keep], minlength=codes.max() + 1)
+            middle = (y[a] + y[b]) / 2
+            part = [win[keep & (v > lo) & (v <= hi)].mean() for v in (y[a], middle) for _, lo, hi in GAIN]
+            wide = y[b] > y[a] + EPS  # every pair in which the higher rate gave the larger yield
+            ok = y > 1e-3
+            size = np.maximum(np.bincount(group[ok], minlength=g_id), 1)
+            u, v = np.log(y[ok] / rate[ok]), np.log(rate[ok])
+            u = u - (np.bincount(group[ok], u, minlength=g_id) / size)[group[ok]]
+            v = v - (np.bincount(group[ok], v, minlength=g_id) / size)[group[ok]]
+            res.append([win[keep].mean(), (num[cnt > 0] / cnt[cnt > 0]).mean(), keep.sum(),
+                        win[keep & double].mean(), *part, win[wide].mean(), 100 * (2 ** ((u @ v) / (v @ v)) - 1)])
+        return np.array(res)
+
+    def power(beta):
+        """Gains proportional to rate^(1 + beta), fitted through the observed gains of each setting."""
+        z = rate ** (1 + beta)
+        return (np.bincount(group, gain * z) / np.bincount(group, z * z))[group] * z
+
+    low, high = -1., 0.
+    for _ in range(12):  # the expected share falls as beta rises towards zero
+        beta = (low + high) / 2
+        if simulate(power(beta), 1, 500)[:, 0].mean() > observed:
+            low = beta
+        else:
+            high = beta
+    cases = [(case, true, scale, np.nan) for scale in (1, 2) for case, true in
+             [("Gain proportional to rate", slope * rate), ("No yield response", 0 * rate)]]
+    cases.append(("Same elasticity in every setting", power(beta), 1, beta))
     rows = []
-    for scale in (1, 2):
-        for case, true in [("Gain proportional to rate", slope * rate), ("No yield response", 0 * rate)]:
-            rng, res = np.random.default_rng(SEED), []
-            for _ in range(reps):
-                c = 1 + scale * se_c[group] * rng.standard_normal(g_id)[group]
-                y = (1 + true + scale * se * rng.standard_normal(n)) / c - 1
-                keep = (y[a] > 0) & (y[b] > y[a] + EPS)
-                win = y[a] / rate[a] > y[b] / rate[b] + EPS
-                cnt = np.bincount(codes[keep], minlength=codes.max() + 1)
-                num = np.bincount(codes[keep], win[keep], minlength=codes.max() + 1)
-                part = [win[keep & (y[a] > lo) & (y[a] <= hi)].mean() for _, lo, hi in GAIN]
-                wide = y[b] > y[a] + EPS  # every pair in which the higher rate gave the larger yield
-                ok = y > 1e-3
-                size = np.maximum(np.bincount(group[ok], minlength=g_id), 1)
-                u, v = np.log(y[ok] / rate[ok]), np.log(rate[ok])
-                u = u - (np.bincount(group[ok], u, minlength=g_id) / size)[group[ok]]
-                v = v - (np.bincount(group[ok], v, minlength=g_id) / size)[group[ok]]
-                res.append([win[keep].mean(), (num[cnt > 0] / cnt[cnt > 0]).mean(), keep.sum(),
-                            win[keep & double].mean(), *part, win[wide].mean(), 100 * (2 ** ((u @ v) / (v @ v)) - 1)])
-            res = np.array(res)
-            rows.append(dict(case=case, error_scale=scale, settings=g_id, candidate_pairs=len(a),
-                             selected_pairs=res[:, 2].mean(), share=res[:, 0].mean(),
-                             lo=np.percentile(res[:, 0], 2.5), hi=np.percentile(res[:, 0], 97.5),
-                             equal_study=res[:, 1].mean(), eq_lo=np.percentile(res[:, 1], 2.5),
-                             eq_hi=np.percentile(res[:, 1], 97.5), doubling=np.nanmean(res[:, 3]),
-                             above_observed=(res[:, 0] >= observed).mean(),
-                             all_higher=res[:, -2].mean(), all_lo=np.percentile(res[:, -2], 2.5),
-                             all_hi=np.percentile(res[:, -2], 97.5), per_doubling=res[:, -1].mean(),
-                             doubling_lo=np.percentile(res[:, -1], 2.5), doubling_hi=np.percentile(res[:, -1], 97.5),
-                             **{f"gain {g[0]}": np.nanmean(res[:, 4 + i]) for i, g in enumerate(GAIN)},
-                             **{f"gain {g[0]} hi": np.nanpercentile(res[:, 4 + i], 97.5) for i, g in enumerate(GAIN)}))
+    for case, true, scale, elasticity in cases:
+        res = simulate(true, scale, reps)
+        rows.append(dict(case=case, error_scale=scale, settings=g_id, candidate_pairs=len(a),
+                         selected_pairs=res[:, 2].mean(), share=res[:, 0].mean(),
+                         lo=np.percentile(res[:, 0], 2.5), hi=np.percentile(res[:, 0], 97.5),
+                         equal_study=res[:, 1].mean(), eq_lo=np.percentile(res[:, 1], 2.5),
+                         eq_hi=np.percentile(res[:, 1], 97.5), doubling=np.nanmean(res[:, 3]),
+                         above_observed=(res[:, 0] >= observed).mean(),
+                         all_higher=res[:, -2].mean(), all_lo=np.percentile(res[:, -2], 2.5),
+                         all_hi=np.percentile(res[:, -2], 97.5), per_doubling=res[:, -1].mean(),
+                         doubling_lo=np.percentile(res[:, -1], 2.5), doubling_hi=np.percentile(res[:, -1], 97.5),
+                         **{f"gain {g[0]}": np.nanmean(res[:, 4 + i]) for i, g in enumerate(GAIN)},
+                         **{f"gain {g[0]} hi": np.nanpercentile(res[:, 4 + i], 97.5) for i, g in enumerate(GAIN)},
+                         **{f"mean gain {g[0]}": np.nanmean(res[:, 7 + i]) for i, g in enumerate(GAIN)},
+                         elasticity=elasticity))
     print("median relative SE: control %.3f, treatment %.3f" % (np.median(se_c), np.median(se)))
     return save(pd.DataFrame(rows), "benchmark")
 
