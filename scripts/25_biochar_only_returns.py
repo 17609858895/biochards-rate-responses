@@ -94,26 +94,87 @@ def yield_checks(df, pairs):
 
 
 def land_and_cost(q):
-    k = q.high / q.low
-    ix = None
-    rows = []
-    for r in np.linspace(0, 1, 101):
-        d = (q.bL * (1 + (k - 1) * r) - q.bH) / q.high
-        s = q.assign(w=d > EPS).groupby("StudyID").w.agg(["sum", "size"]).to_numpy()
-        if ix is None:
-            ix = np.random.default_rng(SEED).integers(0, len(s), (BOOT, len(s)))
-        x = s[ix, 0].sum(1) / s[ix, 1].sum(1)
-        rows.append([round(r, 2), len(q), int((d > EPS).sum()), int((d < -EPS).sum()), int((d.abs() <= EPS).sum()),
-                     (d > EPS).mean(), *np.percentile(x, [2.5, 97.5])])
-    save(pd.DataFrame(rows, columns=["q", "pairs", "lower", "higher", "tie", "share", "lo", "hi"]), "land")
-    rows = []
-    for r in (.25, .5, .75, 1):
-        for c in (0, .01, .025, .05):
-            d = (q.bL + (k - 1) * (r * q.bL - c) - q.bH) / q.high
-            rows.append([r, c, len(q), int((d > EPS).sum()), int((d < -EPS).sum()), int((d.abs() <= EPS).sum()),
-                         (d > EPS).mean()])
-    return save(pd.DataFrame(rows, columns=["response_fraction", "cost_fraction", "pairs", "low", "high", "tie",
-                                            "low_share"]), "cost")
+    """Compare spreading with concentrating the same supply, using common study resamples.
+
+    bL and bH are yield gains relative to the control. A hectare at H covers k=H/L
+    hectares at L. Express the difference over that entire area, in percentage
+    points of reference output (or its value when an operating cost is charged).
+    """
+    k = (q.high / q.low).to_numpy(float)
+    bL, bH = q.bL.to_numpy(float), q.bH.to_numpy(float)
+    if not (np.all(k > 1) and np.all(bH > bL) and np.all(bL > 0)):
+        raise ValueError("Expected two positive gains with a larger gain at H.")
+    studies, ids = np.unique(q.StudyID, return_inverse=True)
+    sizes = np.bincount(ids)
+    draws = np.random.default_rng(SEED).integers(0, len(studies), (BOOT, len(studies)))
+    # Multiplicities retain all pairs of each selected study, including repeats.
+    counts = np.zeros((BOOT, len(studies)), dtype=np.int32)
+    np.add.at(counts, (np.arange(BOOT)[:, None], draws), 1)
+    nboot = (counts * sizes).sum(axis=1)
+    def total(v):
+        return np.bincount(ids, weights=v)
+    def resample(t):
+        return (counts * t).sum(axis=1)
+    def bounds(x):
+        return np.percentile(x, [2.5, 97.5])
+    def conditional(x, mask):
+        return x[mask].mean() if mask.any() else np.nan
+
+    # Delta_i(q,c) = slope_i*q - penalty_i(c), in percentage points.
+    slope = 100 * (1 - 1 / k) * bL
+    sw = total(slope)
+    slope_boot = resample(sw)
+    def penalty(cost):
+        return 100 * ((bH - bL) / k + (1 - 1 / k) * cost)
+    def scenario(r, cost):
+        delta = slope * r - penalty(cost)
+        # Reuse the original yield-per-tonne tie tolerance on the original scale.
+        scaled = (bL + (k - 1) * (r * bL - cost) - bH) / q.high.to_numpy(float)
+        win, loss = scaled > EPS, scaled < -EPS
+        frac = resample(total(win)) / nboot
+        study_sums = total(delta)
+        avg = resample(study_sums) / nboot
+        avg_eq = resample(study_sums / sizes) / len(studies)
+        return [int(win.sum()), int(loss.sum()), int((~(win | loss)).sum()),
+                win.mean(), *bounds(frac), delta.mean(), *bounds(avg),
+                conditional(delta, win), conditional(delta, loss),
+                (study_sums / sizes).mean(), *bounds(avg_eq)]
+
+    values = ["mean_pp", "mean_lo", "mean_hi", "mean_win_pp", "mean_loss_pp",
+              "equal_study_pp", "equal_study_lo", "equal_study_hi"]
+    land = [[i / 100, len(q), *scenario(i / 100, 0.)] for i in range(101)]
+    save(pd.DataFrame(land, columns=["q", "pairs", "lower", "higher", "tie", "share", "lo", "hi", *values]), "land")
+    costs = (0., .01, .025, .05)
+    rows = [[r, c, len(q), *scenario(r, c)] for r in (.25, .5, .6, .75, 1.) for c in costs]
+    # The median gives each pair one vote. The zero of the mean is the ratio of
+    # the summed penalties and slopes, not the mean of the individual roots.
+    roots = []
+    for c in costs:
+        p = penalty(c)
+        individual = p / slope
+        if c == 0:
+            np.testing.assert_allclose(individual, q.q_break_even.to_numpy(float), rtol=1e-7, atol=1e-8)
+        order = np.argsort(individual)
+        ordered = individual[order]
+        cumulative = np.cumsum(counts[:, ids[order]], axis=1, dtype=np.int32)
+        # Average the two middle values when a bootstrap sample has even size.
+        left = (cumulative <= ((nboot - 1) // 2)[:, None]).sum(1)
+        right = (cumulative <= (nboot // 2)[:, None]).sum(1)
+        median_boot = (ordered[left] + ordered[right]) / 2
+        t = total(p)
+        mean_boot = resample(t) / slope_boot
+        eq_boot = resample(t / sizes) / resample(sw / sizes)
+        median = np.median(individual)
+        root = p.sum() / slope.sum()
+        roots.append([c, len(q), len(studies), median, *bounds(median_boot),
+                      root, *bounds(mean_boot), root - median, *bounds(mean_boot - median_boot),
+                      (t / sizes).sum() / (sw / sizes).sum(), *bounds(eq_boot)])
+    save(pd.DataFrame(roots, columns=["cost_fraction", "pairs", "studies",
+         "median_q", "median_lo", "median_hi", "mean_zero_q", "mean_zero_lo", "mean_zero_hi",
+         "gap_q", "gap_lo", "gap_hi", "equal_study_zero_q", "equal_study_zero_lo",
+         "equal_study_zero_hi"]), "balance")
+    return save(pd.DataFrame(rows, columns=["response_fraction", "cost_fraction", "pairs", "low", "high",
+                "tie", "low_share", "share_lo", "share_hi", *values]), "cost")
 
 
 def benchmark(df, observed, reps=4000):

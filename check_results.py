@@ -47,6 +47,41 @@ def main():
     print("Biochar only: lower rate preferred in 224 of 342 pairs (65.5%), 52.4% expected under proportional gains.")
     print("Biochar only: TRACE changed the choice in 10 of 124 series.")
 
+    for name in ["Returns_land.csv", "Returns_cost.csv", "Returns_balance.csv"]:
+        pd.testing.assert_frame_equal(pd.read_csv(root / "tables" / name),
+                                      pd.read_csv(root / "supplementary_tables" / name),
+                                      check_dtype=False, atol=1e-7, rtol=1e-7)
+    land = pd.read_csv(root / "tables" / "Returns_land.csv").set_index("q")
+    costs = pd.read_csv(root / "tables" / "Returns_cost.csv")
+    roots = pd.read_csv(root / "tables" / "Returns_balance.csv").set_index("cost_fraction")
+    pairs = result("yield_pairs")
+    pairs = pairs[(pairs.Treatment == "B") & (pairs.bL > 0) & (pairs.bH > pairs.bL + 1e-9)]
+    assert len(pairs) == 342 and pairs.StudyID.nunique() == 74
+    # Recalculate returns directly as a difference over the whole reachable area.
+    ratio = pairs.low / pairs.high
+    def gain(response, c):
+        return 100 * (ratio * (pairs.bL - pairs.bH) + (1 - ratio) * (response * pairs.bL - c))
+    for r, line in land.iterrows():
+        d = gain(r, 0)
+        assert abs(d.mean() - line.mean_pp) < 1e-7
+        assert abs(d.groupby(pairs.StudyID).mean().mean() - line.equal_study_pp) < 1e-7
+        assert line.lower + line.higher + line.tie == len(pairs)
+    for row in costs.itertuples():
+        d = gain(row.response_fraction, row.cost_fraction)
+        assert abs(d.mean() - row.mean_pp) < 1e-7
+        assert row.low + row.high + row.tie == len(pairs)
+        assert abs(row.low * row.mean_win_pp + row.high * row.mean_loss_pp - row.pairs * row.mean_pp) < 1e-4
+    for c, line in roots.iterrows():
+        assert abs(gain(line.mean_zero_q, c).mean()) < 1e-7
+        assert abs(gain(line.equal_study_zero_q, c).groupby(pairs.StudyID).mean().mean()) < 1e-7
+    assert land.loc[.6, "lower"] == 175 and land.loc[.6, "higher"] == 167
+    assert [round(land.loc[.6, x], 2) for x in ["mean_pp", "mean_lo", "mean_hi"]] == [-.94, -2.69, .58]
+    assert [round(land.loc[1, x], 2) for x in ["mean_pp", "mean_lo", "mean_hi"]] == [3.44, 1.25, 5.58]
+    assert [round(100 * roots.loc[0, x], 1) for x in ["median_q", "mean_zero_q"]] == [58.6, 68.6]
+    assert roots.loc[0, "gap_lo"] < 0 < roots.loc[0, "gap_hi"]
+    print("At 60% response, spreading wins 175 of 342 comparisons and the mean difference is -0.94 pp.")
+    print("At equal response, the mean yield advantage of spreading is 3.44 pp of reference output.")
+
 
 if __name__ == "__main__":
     main()

@@ -18,18 +18,30 @@ The first calculation uses NumPy and pandas and writes nine CSV files under tabl
 | [Source adjustments](data_corrections/record_corrections.csv) | Article overlap, shared outcome measurements and reported means used in data preparation |
 | [Study-held-out predictions](results/) | Predictions for yield, soil organic carbon, pH, total nitrogen, nitrous oxide and global warming potential |
 | [Joint rate profiles](tables/joint_rates/) | Matched observations and rate rankings for the three outcomes |
-| [Numerical results](supplementary_tables/Supplementary_Tables.xlsx) | Full numerical results across 72 analysis sheets, including study and pair details |
+| [Numerical results](supplementary_tables/Supplementary_Tables.xlsx) | Additional numerical results across 72 analysis sheets, including study and pair details |
 | [Analysis scripts](scripts/) | Data preparation, prediction, sensitivity analyses and allocation tests |
 
 ## Reproduce the returns per tonne of biochar
 
-The article reports returns per tonne only for records in which biochar was the only input added to the control (code B). After the commands above, run
+The primary comparison uses returns per tonne from records in which biochar was the only input added to the control (code B). After the commands above, run
 
     python -m pip install scipy scikit-learn
     python scripts/25_biochar_only_returns.py
     python check_results.py
 
 This writes the Returns CSV files under tables. They hold the 342 primary yield pairs by subset, the response and cost scenarios, the results expected if yield gains were proportional to the rate or absent, the three-outcome choices and the losses from each rule for choosing a rate. The simulation uses 4,000 replicates and a fixed seed.
+
+## How often and by how much does spreading help?
+
+With the same supply, the higher rate H covers one hectare and the lower rate L covers H/L hectares. Additional hectares at L gain a fraction q of the gain on the first hectare. Cost c per additional hectare is expressed as a fraction of the control harvest value on that first hectare. The following quantity compares spreading with concentrating the supply.
+
+    difference_pp = 100 * ((L/H) * (bL - bH) + (1 - L/H) * (q * bL - c))
+
+The reference is control yield on the first hectare multiplied by H/L. With c = 0 the difference is in percentage points of reference output. With costs it is in percentage points of the corresponding harvest value. Each difference uses the control output for its own matched pair. Averaging gives each pair equal weight. The first field supplies observed yields. Responses on the extra land and operating costs are scenarios.
+
+* [Returns_land.csv](supplementary_tables/Returns_land.csv) gives the share of all 342 pairs favouring spreading and the mean signed difference over 101 values of q at zero cost. Ties stay in the denominator. Positive differences favour spreading. The mean_win_pp and mean_loss_pp columns are signed means conditional on a win or loss.
+* [Returns_cost.csv](supplementary_tables/Returns_cost.csv) adds operating costs for selected values of q (Table S21). At q = 0.60 and zero cost, 175 pairs favour spreading, but the other 167 lose more on average. The overall mean difference is −0.94 percentage points with a 95% interval spanning zero.
+* [Returns_balance.csv](supplementary_tables/Returns_balance.csv) gives median_q (the median of the pairwise break-even responses), mean_zero_q (the response where the pair-weighted mean difference is zero), their paired difference gap_q and the alternative root with studies weighted equally. The response fractions can exceed one. All intervals use the same 10,000 whole-study draws and are pointwise. The estimated gap at zero cost is uncertain.
 
 ## Interpreting the results
 
